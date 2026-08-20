@@ -1,0 +1,46 @@
+# Look up the existing KMS Vault dynamically in the root tenancy
+data "oci_kms_vaults" "existing_vaults" {
+  compartment_id = var.tenancy_ocid
+  filter {
+    name   = "state"
+    values = ["ACTIVE"]
+  }
+}
+
+# Provision the Master Encryption Key (AES-256)
+resource "oci_kms_key" "master_key" {
+  compartment_id      = var.compartment_ocid
+  management_endpoint = data.oci_kms_vaults.existing_vaults.vaults[0].management_endpoint
+  display_name        = "identity-gateway-master-key"
+  key_shape {
+    algorithm = "AES"
+    length    = 32
+  }
+  protection_mode = "HSM"
+}
+
+# Store the Database Password Secret
+resource "oci_vault_secret" "db_password" {
+  compartment_id = var.compartment_ocid
+  vault_id       = data.oci_kms_vaults.existing_vaults.vaults[0].id
+  key_id         = oci_kms_key.master_key.id
+  secret_name    = "database-password"
+
+  secret_content {
+    content_type = "BASE64"
+    content      = base64encode("SuperSecureDBPassword123!")
+  }
+}
+
+# Store the JWT Signing Key Secret
+resource "oci_vault_secret" "jwt_secret" {
+  compartment_id = var.compartment_ocid
+  vault_id       = data.oci_kms_vaults.existing_vaults.vaults[0].id
+  key_id         = oci_kms_key.master_key.id
+  secret_name    = "jwt-signing-key"
+
+  secret_content {
+    content_type = "BASE64"
+    content      = base64encode("SuperSecureJWTSigningKeySecret999!")
+  }
+}

@@ -1,0 +1,28 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: identity-gateway-deployment
+  namespace: default
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: identity-gateway
+  template:
+    metadata:
+      labels:
+        app: identity-gateway
+    spec:
+      containers:
+        - name: identity-gateway
+          image: me-jeddah-1.ocir.io/ax92czhpay3y/identity-gateway/auth-service:v1
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8000
+          env:
+            - name: OTEL_EXPORTER_OTLP_ENDPOINT
+              value: "https://aaaadia6j7xseaaaaaaaaadnuu.apm-agt.me-jeddah-1.oci.oraclecloud.com/20200101/opentelemetry/private/v1/traces"
+            - name: OTEL_EXPORTER_OTLP_HEADERS
+              value: "Authorization=dataKey FWOVQ6CQNGR7W7C3Z3QA5XSLOYJ6PMXY"
+            - name: OTEL_SERVICE_NAME
+              value: "identity-gateway-service"

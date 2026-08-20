@@ -1,0 +1,16 @@
+# Terraform local state and files
+.terraform/
+*.tfstate
+*.tfstate.*
+.terraform.lock.hcl
+
+# Sensitive variables and credentials
+terraform.tfvars
+kubeconfig
+
+# Kubernetes sensitive manifests
+k8s-secrets.yaml
+
+# OS generated files
+Thumbs.db
+.DS_Store

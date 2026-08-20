@@ -9,7 +9,6 @@ from opentelemetry.instrumentation.fastapi import FastAPIInstrumentor
 provider = TracerProvider()
 trace.set_tracer_provider(provider)
 
-# This automatically reads OTEL_EXPORTER_OTLP_ENDPOINT and headers from your environment variables
 processor = BatchSpanProcessor(OTLPSpanExporter())
 provider.add_span_processor(processor)
 

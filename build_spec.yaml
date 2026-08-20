@@ -1,0 +1,36 @@
+version: 0.1
+component: build
+timeout: 6000
+shell: bash
+env:
+  variables:
+    REGISTRY: "me-jeddah-1.ocir.io"
+    TENANCY_NAMESPACE: "ax92czhpay3y"
+    REPOSITORY_PREFIX: "identity-gateway"
+steps:
+  - type: Command
+    name: "Build and Tag Auth Service"
+    command: |
+      echo "Building auth-service..."
+      docker build -t ${REGISTRY}/${TENANCY_NAMESPACE}/${REPOSITORY_PREFIX}/auth-service:v1 ./auth-service
+
+  - type: Command
+    name: "Build and Tag User Profile Service"
+    command: |
+      echo "Building user-profile-service..."
+      docker build -t ${REGISTRY}/${TENANCY_NAMESPACE}/${REPOSITORY_PREFIX}/user-profile-service:v1 ./user-profile-service
+
+  - type: Command
+    name: "Push Images to OCIR"
+    command: |
+      echo "Pushing images to OCIR..."
+      docker push ${REGISTRY}/${TENANCY_NAMESPACE}/${REPOSITORY_PREFIX}/auth-service:v1
+      docker push ${REGISTRY}/${TENANCY_NAMESPACE}/${REPOSITORY_PREFIX}/user-profile-service:v1
+
+outputArtifacts:
+  - name: auth-service-image
+    type: DOCKER_IMAGE
+    location: ${REGISTRY}/${TENANCY_NAMESPACE}/${REPOSITORY_PREFIX}/auth-service:v1
+  - name: user-profile-image
+    type: DOCKER_IMAGE
+    location: ${REGISTRY}/${TENANCY_NAMESPACE}/${REPOSITORY_PREFIX}/user-profile-image:v1
